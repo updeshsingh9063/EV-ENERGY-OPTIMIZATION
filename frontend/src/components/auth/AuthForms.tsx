@@ -34,7 +34,7 @@ function Alert({ tone, children }: { tone: "error" | "good"; children: ReactNode
 function friendly(msg: string) {
   if (/invalid login credentials/i.test(msg)) return "Email or password is incorrect.";
   if (/email not confirmed/i.test(msg)) return "Confirm your email first. Check your inbox for the link.";
-  if (/already registered/i.test(msg)) return "An account with this email already exists. Sign in instead.";
+  if (/already (registered|exists)/i.test(msg)) return "An account with this email already exists. Sign in instead.";
   if (/rate limit/i.test(msg)) return "Too many attempts. Wait a minute and try again.";
   return msg;
 }
@@ -104,6 +104,11 @@ export function SignupForm() {
     });
     setBusy(false);
     if (error) return setError(friendly(error.message));
+    // Supabase returns a fake success for already-registered emails when
+    // confirmations are on: the user comes back with an empty identities list.
+    if (data.user && data.user.identities?.length === 0) {
+      return setError("An account with this email already exists. Sign in instead.");
+    }
     if (data.session) {
       router.replace("/");
       router.refresh();
