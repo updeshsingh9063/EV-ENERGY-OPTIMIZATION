@@ -1,6 +1,8 @@
+"use client";
+
 import clsx from "clsx";
-import { AlertTriangle, CheckCircle2, CircleDashed, Loader2, XCircle } from "lucide-react";
-import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
+import { AlertTriangle, CheckCircle2, CircleDashed, Eye, EyeOff, Loader2, XCircle } from "lucide-react";
+import { useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 
 /* ------------------------------------------------------------------ Button */
 
@@ -190,8 +192,11 @@ export function Field({
   error,
   unit,
   id,
+  type,
   ...input
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string; unit?: string; id: string }) {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === "password";
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-xs font-medium text-ink-2">
@@ -206,11 +211,22 @@ export function Field({
       >
         <input
           id={id}
+          type={isPassword ? (showPassword ? "text" : "password") : type}
           aria-invalid={!!error || undefined}
           aria-describedby={hint || error ? `${id}-desc` : undefined}
           className="num h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-ink-1 outline-none placeholder:text-ink-3"
           {...input}
         />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            className="grid size-8 shrink-0 place-items-center rounded-sm text-ink-3 transition-colors hover:text-ink-1"
+          >
+            {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+          </button>
+        )}
         {unit && <span className="pr-2.5 text-xs text-ink-3">{unit}</span>}
       </div>
       {(hint || error) && (
